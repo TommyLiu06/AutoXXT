@@ -36,12 +36,18 @@ class CaptureRecorder:
 
     def record(self, screenshot: np.ndarray, label: str = "screen") -> CaptureFrame:
         self._index += 1
-        ts = datetime.now().strftime("%Y%m%d_%H%M%S_%f")[:-3]
+        ts = datetime.now().strftime("%Y%m%d_%H%M%S_%f")
         safe_label = self._safe_label(label)
-        filename = f"{self._index:06d}_{ts}_{safe_label}.png"
+        filename = f"{ts}_{safe_label}.png"
 
         raw_path = self.raw_dir / filename
         annotated_path = self.annotated_dir / filename
+        duplicate_idx = 1
+        while raw_path.exists() or annotated_path.exists():
+            filename = f"{ts}_{safe_label}_{duplicate_idx:02d}.png"
+            raw_path = self.raw_dir / filename
+            annotated_path = self.annotated_dir / filename
+            duplicate_idx += 1
 
         cv2.imwrite(str(raw_path), screenshot)
         annotated_img = screenshot.copy()
@@ -84,4 +90,3 @@ class CaptureRecorder:
             cv2.LINE_AA,
         )
         cv2.imwrite(str(frame.annotated_path), frame.image)
-
