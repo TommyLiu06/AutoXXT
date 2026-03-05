@@ -90,6 +90,7 @@ class TemplateMatcher:
         template_name: str,
         threshold: float,
         log_name: str,
+        log_score: bool = True,
     ) -> Optional[TemplateMatch]:
         template = self._load_template(template_name)
         if template is None:
@@ -98,7 +99,8 @@ class TemplateMatcher:
         h, w = template.shape[:2]
         result = cv2.matchTemplate(screenshot, template, cv2.TM_CCOEFF_NORMED)
         _, max_val, _, max_loc = cv2.minMaxLoc(result)
-        logging.info("%s匹配度：%.3f", log_name, max_val)
+        if log_score:
+            logging.info("%s匹配度：%.3f", log_name, max_val)
         if max_val < threshold:
             return None
         x, y = int(max_loc[0]), int(max_loc[1])
@@ -115,8 +117,9 @@ class TemplateMatcher:
         template_name: str,
         threshold: float,
         log_name: str,
+        log_score: bool = True,
     ) -> Optional[tuple[int, int]]:
-        match = self.find_best_match(screenshot, template_name, threshold, log_name)
+        match = self.find_best_match(screenshot, template_name, threshold, log_name, log_score=log_score)
         if match is None:
             return None
         return match.center

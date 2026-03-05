@@ -32,7 +32,7 @@ from xuexitong_adb.config import (
     RETRY_TEMPLATE,
     RETRY_THRESHOLD,
     SCROLL_DELAY_SEC,
-    VIDEO_POLL_INTERVAL_SEC,
+    VIDEO_PLAY_CHECK_INTERVAL_SEC,
 )
 from xuexitong_adb.logging_utils import setup_logging
 from xuexitong_adb.template_matcher import TemplateMatch, TemplateMatcher
@@ -163,7 +163,34 @@ class XuexitongAutoWatcher:
     def wait_video(self) -> bool:
         start = time.time()
         while self.running and time.time() - start < self.video_wait_time_sec:
-            time.sleep(VIDEO_POLL_INTERVAL_SEC)
+            time.sleep(VIDEO_PLAY_CHECK_INTERVAL_SEC)
+            screen = self._capture_screen("video_poll")
+            if screen is None:
+                continue
+
+            play_match = self.matcher.find_best_match(
+                screen,
+                PLAY_TEMPLATE,
+                PLAY_THRESHOLD,
+                "播放键轮询",
+                log_score=False,
+            )
+            play_match_2 = self.matcher.find_best_match(
+                screen,
+                PLAY_TEMPLATE_2,
+                PLAY_THRESHOLD_2,
+                "播放键轮询2",
+                log_score=False,
+            )
+            self._annotate_match(play_match, "play_button_poll", (0, 255, 0))
+            self._annotate_match(play_match_2, "play_button_poll_2", (80, 220, 80))
+
+            if play_match or play_match_2:
+                logging.info("轮询检测到播放键，判定当前视频已播放完成")
+                return self.running
+
+        if self.running:
+            logging.info("未检测到播放键，达到最长等待时间后继续流程")
         return self.running
 
     def go_back(self) -> None:

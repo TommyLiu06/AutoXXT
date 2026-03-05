@@ -5,7 +5,8 @@
 原逻辑完整保留：
 - 扫描未完成课程（橙色按钮模板）
 - 进入课程后匹配播放按钮 / 备用播放按钮 / PDF 入口
-- 视频等待后检查重试按钮
+- 视频播放时每 5 秒检测一次播放键，检测到即判定该视频播放完成
+- 播放结束后检查重试按钮
 - 自动返回并继续下一个课程
 - 课程坐标去重 + 滚动后重扫
 - 每次 ADB 截图都会保存；识别到模板时会在截图上画框与标签
@@ -31,9 +32,22 @@ pip install -r requirements.txt
 python main.py
 ```
 
+无窗口模式：
+
+```bash
+python main.py --headless
+```
+
 ## ADB 参数
 
-可选环境变量：
+可选命令行参数：
+
+- `--headless`：无窗口模式运行
+- `--wait-minutes`：视频最长等待时间（分钟）
+- `--serial`：ADB 设备序列号（多设备时建议设置）
+- `--adb-path`：自定义 adb 可执行文件路径
+
+可选环境变量（作为默认值）：
 
 - `ADB_PATH`：自定义 adb 可执行文件路径（默认 `adb`）
 - `ADB_SERIAL`：指定设备序列号（多设备时建议设置）
@@ -41,8 +55,7 @@ python main.py
 示例：
 
 ```bash
-export ADB_SERIAL=emulator-5554
-python main.py
+python main.py --headless --serial emulator-5554 --wait-minutes 20
 ```
 
 ## 截图输出

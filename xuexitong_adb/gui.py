@@ -12,7 +12,7 @@ from xuexitong_adb.watcher import XuexitongAutoWatcher
 
 
 class AutoWatcherGUI:
-    def __init__(self):
+    def __init__(self, initial_wait_time: int | None = None, initial_serial: str | None = None):
         self.root = tk.Tk()
         self.root.title("学习通自动观看器（ADB版）")
         self.root.geometry("760x980")
@@ -23,8 +23,10 @@ class AutoWatcherGUI:
         self.thread = None
         self.start_time = None
 
-        self.wait_time = tk.IntVar(value=DEFAULT_VIDEO_WAIT_TIME_MIN)
-        self.device_serial = tk.StringVar(value=ADB_SERIAL or "")
+        wait_minutes = initial_wait_time if initial_wait_time is not None else DEFAULT_VIDEO_WAIT_TIME_MIN
+        serial = initial_serial if initial_serial is not None else (ADB_SERIAL or "")
+        self.wait_time = tk.IntVar(value=max(int(wait_minutes), 1))
+        self.device_serial = tk.StringVar(value=serial)
 
         self._build()
         self._refresh_runtime()
@@ -207,4 +209,3 @@ class AutoWatcherGUI:
 
     def run(self):
         self.root.mainloop()
-
