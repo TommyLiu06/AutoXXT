@@ -174,6 +174,20 @@ class XuexitongAutoWatcher:
             if screen is None:
                 continue
 
+            retry_match = self.matcher.find_best_match(
+                screen,
+                RETRY_TEMPLATE,
+                RETRY_THRESHOLD,
+                "重试键轮询",
+                log_score=False,
+            )
+            self._annotate_match(retry_match, "retry_button_poll", (0, 0, 255))
+            if retry_match:
+                logging.info("轮询检测到重试按钮，立即点击重试并继续等待")
+                self._click_point(retry_match.center, "轮询已点击重试按钮")
+                start = time.time()
+                continue
+
             play_match = self.matcher.find_best_match(
                 screen,
                 PLAY_TEMPLATE,
