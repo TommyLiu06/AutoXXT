@@ -9,7 +9,7 @@
 - 播放结束后检查重试按钮
 - 自动返回并继续下一个课程
 - 课程坐标去重 + 滚动后重扫
-- 每次 ADB 截图都会保存；识别到模板时会在截图上画框与标签
+- 支持按参数保存截图（默认关闭）；识别到模板时会在截图上画框与标签
 
 ## 环境要求
 
@@ -46,6 +46,7 @@ python main.py --headless
 - `--wait-minutes`：视频最长等待时间（分钟）
 - `--serial`：ADB 设备序列号（多设备时建议设置）
 - `--adb-path`：自定义 adb 可执行文件路径
+- `--save-captures`：保存原始截图和标注截图（默认关闭）
 
 可选环境变量（作为默认值）：
 
@@ -55,11 +56,12 @@ python main.py --headless
 示例：
 
 ```bash
-python main.py --headless --serial emulator-5554 --wait-minutes 20
+python main.py --headless --serial emulator-5554 --wait-minutes 20 --save-captures
 ```
 
 ## 截图输出
 
+- 开启 `--save-captures`（或 GUI 勾选“保存截图与识别标注”）后：
 - 原始截图：`captures/raw/`
 - 标注截图：`captures/annotated/`
 

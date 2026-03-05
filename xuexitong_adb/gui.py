@@ -7,12 +7,17 @@ import tkinter as tk
 from tkinter import ttk
 
 from xuexitong_adb.adb_client import ADBClient
-from xuexitong_adb.config import ADB_PATH, ADB_SERIAL, DEFAULT_VIDEO_WAIT_TIME_MIN
+from xuexitong_adb.config import ADB_PATH, ADB_SERIAL, DEFAULT_VIDEO_WAIT_TIME_MIN, SAVE_CAPTURES_DEFAULT
 from xuexitong_adb.watcher import XuexitongAutoWatcher
 
 
 class AutoWatcherGUI:
-    def __init__(self, initial_wait_time: int | None = None, initial_serial: str | None = None):
+    def __init__(
+        self,
+        initial_wait_time: int | None = None,
+        initial_serial: str | None = None,
+        initial_save_captures: bool | None = None,
+    ):
         self.root = tk.Tk()
         self.root.title("学习通自动观看器（ADB版）")
         self.root.geometry("760x980")
@@ -25,8 +30,10 @@ class AutoWatcherGUI:
 
         wait_minutes = initial_wait_time if initial_wait_time is not None else DEFAULT_VIDEO_WAIT_TIME_MIN
         serial = initial_serial if initial_serial is not None else (ADB_SERIAL or "")
+        save_captures = initial_save_captures if initial_save_captures is not None else SAVE_CAPTURES_DEFAULT
         self.wait_time = tk.IntVar(value=max(int(wait_minutes), 1))
         self.device_serial = tk.StringVar(value=serial)
+        self.save_captures = tk.BooleanVar(value=bool(save_captures))
 
         self._build()
         self._refresh_runtime()
@@ -126,6 +133,17 @@ class AutoWatcherGUI:
             font=("微软雅黑", 10),
         ).grid(row=1, column=1, padx=12, sticky="w", pady=(10, 0))
 
+        tk.Checkbutton(
+            opt,
+            text="保存截图与识别标注",
+            variable=self.save_captures,
+            bg="white",
+            fg="#374151",
+            font=("微软雅黑", 11),
+            activebackground="white",
+            selectcolor="white",
+        ).grid(row=2, column=0, columnspan=2, sticky="w", pady=(10, 0))
+
         btns = tk.Frame(card, bg="white")
         btns.pack(pady=25)
 
@@ -179,7 +197,11 @@ class AutoWatcherGUI:
             return
         serial = self.device_serial.get().strip() or None
         adb_client = ADBClient(adb_path=ADB_PATH, serial=serial)
-        self.watcher = XuexitongAutoWatcher(self.wait_time.get(), adb_client=adb_client)
+        self.watcher = XuexitongAutoWatcher(
+            self.wait_time.get(),
+            save_captures=self.save_captures.get(),
+            adb_client=adb_client,
+        )
         self.thread = threading.Thread(target=self.watcher.run, daemon=True)
         self.thread.start()
         self.start_time = time.time()

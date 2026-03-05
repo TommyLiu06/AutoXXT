@@ -6,7 +6,7 @@ import logging
 import sys
 
 from xuexitong_adb.adb_client import ADBClient
-from xuexitong_adb.config import ADB_PATH, ADB_SERIAL, DEFAULT_VIDEO_WAIT_TIME_MIN
+from xuexitong_adb.config import ADB_PATH, ADB_SERIAL, DEFAULT_VIDEO_WAIT_TIME_MIN, SAVE_CAPTURES_DEFAULT
 from xuexitong_adb.watcher import XuexitongAutoWatcher
 
 
@@ -29,12 +29,19 @@ def parse_args() -> argparse.Namespace:
         default=ADB_PATH,
         help="adb 可执行文件路径",
     )
+    parser.add_argument(
+        "--save-captures",
+        action="store_true",
+        default=SAVE_CAPTURES_DEFAULT,
+        help="保存原始截图和标注截图（默认关闭）",
+    )
     return parser.parse_args()
 
 
 def run_headless(args: argparse.Namespace) -> int:
     watcher = XuexitongAutoWatcher(
         video_wait_time_min=max(args.wait_minutes, 1),
+        save_captures=args.save_captures,
         adb_client=ADBClient(adb_path=args.adb_path, serial=args.serial),
     )
     try:
@@ -57,6 +64,7 @@ def run_gui(args: argparse.Namespace) -> int:
     AutoWatcherGUI(
         initial_wait_time=max(args.wait_minutes, 1),
         initial_serial=args.serial or "",
+        initial_save_captures=args.save_captures,
     ).run()
     return 0
 

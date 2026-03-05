@@ -31,6 +31,7 @@ from xuexitong_adb.config import (
     PLAY_THRESHOLD_2,
     RETRY_TEMPLATE,
     RETRY_THRESHOLD,
+    SAVE_CAPTURES_DEFAULT,
     SCROLL_DELAY_SEC,
     VIDEO_PLAY_CHECK_INTERVAL_SEC,
 )
@@ -42,14 +43,16 @@ class XuexitongAutoWatcher:
     def __init__(
         self,
         video_wait_time_min: int = DEFAULT_VIDEO_WAIT_TIME_MIN,
+        save_captures: bool = SAVE_CAPTURES_DEFAULT,
         adb_client: Optional[ADBClient] = None,
         matcher: Optional[TemplateMatcher] = None,
     ):
         self.running = False
         self.video_wait_time_sec = max(video_wait_time_min, 1) * 60
+        self.save_captures = bool(save_captures)
         self.adb = adb_client or ADBClient(adb_path=ADB_PATH, serial=ADB_SERIAL)
         self.matcher = matcher or TemplateMatcher(ASSETS_DIR)
-        self.capture_recorder = CaptureRecorder(CAPTURE_DIR)
+        self.capture_recorder: Optional[CaptureRecorder] = CaptureRecorder(CAPTURE_DIR) if self.save_captures else None
         self.current_frame: Optional[CaptureFrame] = None
         self.screen_size: Optional[ScreenSize] = None
 
@@ -65,7 +68,10 @@ class XuexitongAutoWatcher:
     def _capture_screen(self, label: str = "screen") -> Optional[np.ndarray]:
         try:
             screenshot = self.adb.capture_screen()
-            self.current_frame = self.capture_recorder.record(screenshot, label=label)
+            if self.capture_recorder is not None:
+                self.current_frame = self.capture_recorder.record(screenshot, label=label)
+            else:
+                self.current_frame = None
             return screenshot
         except ADBClientError as exc:
             logging.error("截图失败: %s", exc)
@@ -77,7 +83,7 @@ class XuexitongAutoWatcher:
         label: str,
         color: tuple[int, int, int],
     ) -> None:
-        if match is None:
+        if match is None or self.capture_recorder is None:
             return
         self.capture_recorder.annotate_box(
             frame=self.current_frame,
