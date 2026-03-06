@@ -2,6 +2,7 @@
 # -*- coding: utf-8 -*-
 
 import logging
+import random
 import time
 from typing import Optional
 
@@ -14,15 +15,13 @@ from xuexitong_adb.config import (
     ADB_SERIAL,
     ASSETS_DIR,
     CAPTURE_DIR,
-    CLICK_DELAY_SEC,
+    DELAY_RANDOM_RANGE_SEC,
     COURSE_DUPLICATE_THRESHOLD_PX,
-    COURSE_ENTRY_DELAY_SEC,
     COURSE_POINT_DEDUPE_PX,
     DEFAULT_VIDEO_WAIT_TIME_MIN,
     LOG_FILE,
     ORANGE_TEMPLATE,
     ORANGE_THRESHOLD,
-    PAGE_LOAD_DELAY_SEC,
     PDF_TEMPLATE,
     PDF_THRESHOLD,
     PLAY_TEMPLATE,
@@ -32,7 +31,7 @@ from xuexitong_adb.config import (
     RETRY_TEMPLATE,
     RETRY_THRESHOLD,
     SAVE_CAPTURES_DEFAULT,
-    SCROLL_DELAY_SEC,
+    UNIFIED_DELAY_SEC,
     VIDEO_PLAY_CHECK_INTERVAL_SEC,
 )
 from xuexitong_adb.logging_utils import setup_logging
@@ -112,6 +111,11 @@ class XuexitongAutoWatcher:
             logging.error("ADB 设备检查失败: %s", exc)
             return False
 
+    def _sleep_unified_delay(self) -> None:
+        low = max(0.0, UNIFIED_DELAY_SEC - DELAY_RANDOM_RANGE_SEC)
+        high = max(low, UNIFIED_DELAY_SEC + DELAY_RANDOM_RANGE_SEC)
+        time.sleep(random.uniform(low, high))
+
     def is_course_clicked(self, pos: tuple[int, int], threshold: int = COURSE_DUPLICATE_THRESHOLD_PX) -> bool:
         x, y = pos
         for cx, cy in self.clicked_courses:
@@ -129,7 +133,7 @@ class XuexitongAutoWatcher:
         logging.info("尝试滚动页面重新检测课程")
         try:
             self.adb.swipe(x, start_y, x, end_y, duration_ms=500)
-            time.sleep(SCROLL_DELAY_SEC)
+            self._sleep_unified_delay()
         except ADBClientError as exc:
             logging.error("滚动失败: %s", exc)
 
@@ -145,7 +149,7 @@ class XuexitongAutoWatcher:
             return False
         try:
             self.adb.tap(pos[0], pos[1])
-            time.sleep(PAGE_LOAD_DELAY_SEC)
+            self._sleep_unified_delay()
             return True
         except ADBClientError as exc:
             logging.error("点击课程失败: %s", exc)
@@ -160,7 +164,6 @@ class XuexitongAutoWatcher:
         try:
             self.adb.tap(pos[0], pos[1])
             logging.info(log_message)
-            time.sleep(CLICK_DELAY_SEC)
             return True
         except ADBClientError as exc:
             logging.error("点击失败: %s", exc)
@@ -216,7 +219,7 @@ class XuexitongAutoWatcher:
     def go_back(self) -> None:
         try:
             self.adb.back()
-            time.sleep(PAGE_LOAD_DELAY_SEC)
+            self._sleep_unified_delay()
         except ADBClientError as exc:
             logging.error("返回失败: %s", exc)
 
@@ -275,7 +278,7 @@ class XuexitongAutoWatcher:
             self.clicked_courses.append(course_pos)
             logging.info("记录已点击课程坐标：%s", course_pos)
 
-            time.sleep(COURSE_ENTRY_DELAY_SEC)
+            self._sleep_unified_delay()
             screen = self._capture_screen("course_detail")
             if screen is None:
                 self.stats["failed"] += 1
@@ -308,7 +311,7 @@ class XuexitongAutoWatcher:
                 self._annotate_match(pdf_match, "pdf_button", (255, 0, 0))
                 if pdf_match:
                     self._click_point(pdf_match.center, "已点击 PDF 入口")
-                    time.sleep(5)
+                    self._sleep_unified_delay()
                     self.stats["completed"] += 1
                     self.go_back()
                 else:
