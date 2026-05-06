@@ -24,7 +24,6 @@ from xuexitong_adb.config import (
     PDF_TEMPLATE,
     PDF_THRESHOLD,
     PLAY_TEMPLATE,
-    PLAY_TEMPLATE_THRESHOLDS,
     PLAY_THRESHOLD,
     RETRY_TEMPLATE,
     RETRY_THRESHOLD,
@@ -197,7 +196,6 @@ class XuexitongAutoWatcher:
                 PLAY_THRESHOLD,
                 "播放键轮询",
                 log_score=False,
-                template_thresholds=PLAY_TEMPLATE_THRESHOLDS,
             )
             self._annotate_match(play_match, "play_button_poll", (0, 255, 0))
 
@@ -283,7 +281,6 @@ class XuexitongAutoWatcher:
                 PLAY_TEMPLATE,
                 PLAY_THRESHOLD,
                 "播放按钮",
-                template_thresholds=PLAY_TEMPLATE_THRESHOLDS,
             )
             self._annotate_match(play_match, "play_button", (0, 255, 0))
 
