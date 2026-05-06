@@ -3,9 +3,9 @@
 基于 ADB + OpenCV 模板匹配的学习通自动观看工具。
 
 原逻辑完整保留：
-- 扫描未完成课程（橙色按钮模板）
-- 进入课程后匹配播放按钮 / 备用播放按钮 / PDF 入口
-- 视频播放时每 5 秒截图轮询播放键与重试键：检测到播放键判定完成，检测到重试键自动点击重试
+- 扫描未完成课程（橙色按钮模板组）
+- 进入课程后匹配播放按钮模板组 / PDF 入口模板组
+- 视频播放时每 5 秒截图轮询播放键模板组与重试键模板组：检测到播放键判定完成，检测到重试键自动点击重试
 - 播放结束后检查重试按钮
 - 自动返回并继续下一个课程
 - 课程坐标去重 + 滚动后重扫
@@ -59,6 +59,36 @@ python main.py --headless
 python main.py --headless --serial emulator-5554 --wait-minutes 20 --save-captures
 ```
 
+## 多模板命名规则
+
+模板统一放在项目根目录的 `templates/` 目录。程序会按模板组自动扫描同组文件，组内取匹配度最高且超过阈值的结果。
+
+支持的模板组：
+
+- `orange_button`
+- `play_button`
+- `retry`
+- `pdf`
+
+命名规则：
+
+```text
+orange_button_1.png
+orange_button_2.png
+orange_button_3.png
+
+play_button_1.png
+play_button_2.png
+play_button_3.png
+
+retry_1.png
+retry_2.png
+pdf_1.png
+pdf_2.png
+```
+
+也支持 `.jpg`、`.jpeg`、`.bmp`。例如新增 `pdf_3.png` 后，不需要改代码，程序启动后或运行中的下一次匹配都会自动参与 `pdf` 模板组匹配。
+
 ## 截图输出
 
 - 开启 `--save-captures`（或 GUI 勾选“保存截图与识别标注”）后：
@@ -71,13 +101,15 @@ python main.py --headless --serial emulator-5554 --wait-minutes 20 --save-captur
 .
 ├── main.py
 ├── requirements.txt
-├── assets/
-│   └── templates/
-│       ├── orange_button.png
-│       ├── play_button.png
-│       ├── play_button_2.png
-│       ├── retry.png
-│       └── pdf.png
+├── templates/
+│   ├── orange_button_1.png
+│   ├── orange_button_2.png
+│   ├── play_button_1.png
+│   ├── play_button_2.png
+│   ├── retry_1.png
+│   ├── retry_2.png
+│   ├── pdf_1.png
+│   └── pdf_2.png
 └── xuexitong_adb/
     ├── adb_client.py
     ├── capture_recorder.py

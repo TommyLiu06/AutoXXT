@@ -13,7 +13,6 @@ from xuexitong_adb.capture_recorder import CaptureFrame, CaptureRecorder
 from xuexitong_adb.config import (
     ADB_PATH,
     ADB_SERIAL,
-    ASSETS_DIR,
     CAPTURE_DIR,
     DELAY_RANDOM_RANGE_SEC,
     COURSE_DUPLICATE_THRESHOLD_PX,
@@ -25,12 +24,12 @@ from xuexitong_adb.config import (
     PDF_TEMPLATE,
     PDF_THRESHOLD,
     PLAY_TEMPLATE,
-    PLAY_TEMPLATE_2,
+    PLAY_TEMPLATE_THRESHOLDS,
     PLAY_THRESHOLD,
-    PLAY_THRESHOLD_2,
     RETRY_TEMPLATE,
     RETRY_THRESHOLD,
     SAVE_CAPTURES_DEFAULT,
+    TEMPLATES_DIR,
     UNIFIED_DELAY_SEC,
     VIDEO_PLAY_CHECK_INTERVAL_SEC,
 )
@@ -50,7 +49,7 @@ class XuexitongAutoWatcher:
         self.video_wait_time_sec = max(video_wait_time_min, 1) * 60
         self.save_captures = bool(save_captures)
         self.adb = adb_client or ADBClient(adb_path=ADB_PATH, serial=ADB_SERIAL)
-        self.matcher = matcher or TemplateMatcher(ASSETS_DIR)
+        self.matcher = matcher or TemplateMatcher(TEMPLATES_DIR)
         self.capture_recorder: Optional[CaptureRecorder] = CaptureRecorder(CAPTURE_DIR) if self.save_captures else None
         self.current_frame: Optional[CaptureFrame] = None
         self.screen_size: Optional[ScreenSize] = None
@@ -84,11 +83,12 @@ class XuexitongAutoWatcher:
     ) -> None:
         if match is None or self.capture_recorder is None:
             return
+        annotate_label = f"{label}:{match.template_name}" if match.template_name else label
         self.capture_recorder.annotate_box(
             frame=self.current_frame,
             top_left=match.top_left,
             bottom_right=match.bottom_right,
-            label=label,
+            label=annotate_label,
             score=match.score,
             color=color,
         )
@@ -197,18 +197,11 @@ class XuexitongAutoWatcher:
                 PLAY_THRESHOLD,
                 "播放键轮询",
                 log_score=False,
-            )
-            play_match_2 = self.matcher.find_best_match(
-                screen,
-                PLAY_TEMPLATE_2,
-                PLAY_THRESHOLD_2,
-                "播放键轮询2",
-                log_score=False,
+                template_thresholds=PLAY_TEMPLATE_THRESHOLDS,
             )
             self._annotate_match(play_match, "play_button_poll", (0, 255, 0))
-            self._annotate_match(play_match_2, "play_button_poll_2", (80, 220, 80))
 
-            if play_match or play_match_2:
+            if play_match:
                 logging.info("轮询检测到播放键，判定当前视频已播放完成")
                 return self.running
 
@@ -285,13 +278,17 @@ class XuexitongAutoWatcher:
                 self.go_back()
                 continue
 
-            play_match = self.matcher.find_best_match(screen, PLAY_TEMPLATE, PLAY_THRESHOLD, "播放按钮")
-            play_match_2 = self.matcher.find_best_match(screen, PLAY_TEMPLATE_2, PLAY_THRESHOLD_2, "播放按钮2")
+            play_match = self.matcher.find_best_match(
+                screen,
+                PLAY_TEMPLATE,
+                PLAY_THRESHOLD,
+                "播放按钮",
+                template_thresholds=PLAY_TEMPLATE_THRESHOLDS,
+            )
             self._annotate_match(play_match, "play_button", (0, 255, 0))
-            self._annotate_match(play_match_2, "play_button_2", (80, 220, 80))
 
-            if play_match or play_match_2:
-                target = (play_match or play_match_2).center
+            if play_match:
+                target = play_match.center
                 self._click_point(target, "已点击播放按钮")
                 self.wait_video()
 
