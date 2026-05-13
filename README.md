@@ -1,45 +1,79 @@
-# AutoXXT (ADB版)
+# AutoXXT
 
-基于 ADB + OpenCV 模板匹配的学习通自动观看工具。
+基于 ADB + OpenCV 模板匹配的学习通视频自动观看工具。
 
-原逻辑完整保留：
-- 扫描未完成课程（橙色按钮模板组）
-- 进入课程后匹配播放按钮模板组 / PDF 入口模板组
-- 视频播放时每 5 秒截图轮询播放键模板组与重试键模板组：检测到播放键判定完成，检测到重试键自动点击重试
-- 播放结束后检查重试按钮
-- 自动返回并继续下一个课程
-- 课程坐标去重 + 滚动后重扫
-- 支持按参数保存截图（默认关闭）；识别到模板时会在截图上画框与标签
-- 每次运行会在 `logs/` 下生成带时间戳的日志文件
+## ⚡快速开始⚡
 
-## 环境要求
+### 0. 环境要求
 
+- Android (开启 USB 调试)
+- 学习通 app
 - Python 3.10+
-- Android 平台 `adb` 命令可用
-- 手机已开启 USB 调试并可被 `adb devices` 识别
-- 可用的 Tk 环境（Linux 通常需要 `python3-tk`）
+- adb
 
-## 使用 venv
+Windows 平台推荐环境:
+- MuMu 模拟器: https://mumu.163.com/download/
+- Python: https://www.python.org/downloads/
+- adb: https://developer.android.google.cn/tools/releases/platform-tools
+
+若使用 WSL / Linux , python 与 adb 可直接通过系统包管理获取:
 
 ```bash
-python3 -m venv .venv
-source .venv/bin/activate
+sudo apt install python3 adb
+```
+
+若要在 Linux 环境中使用 GUI , 需要安装 `python3-tk`:
+
+```bash
+sudo apt install python3-tk
+```
+
+### 1. 配置 Android 设备
+
+首先在 Android 设备上安装学习通
+
+若使用 MuMu 模拟器, 则会默认开启 adb, 但是需要在运行前连接. 通常使用以下命令:
+
+```bash
+adb connect 127.0.0.1:16384
+```
+
+若使用真实 Android 设备，则需手动开启 ADB
+
+### 2. 创建并激活 venv
+
+```bash
+python -m venv .venv
+.\venv\Scripts\Activate.ps1
 pip install -r requirements.txt
 ```
 
-## 启动
+如果在激活时遇到 “running scripts is disabled on this system” 的报错，需要修改 PowerShell 的执行脚本策略，运行:
 
-```bash
-python main.py
+```powershell
+Set-ExecutionPolicy -ExecutionPolicy RemoteSigned -Scope CurrentUser
 ```
 
-无窗口模式：
+输入后，根据提示输入 `Y` 并回车确认，之后即可成功激活。
+
+### 3. 首次启动 - 重要 ⚠️⚠️⚠️
+
+启动前需打开学习通课程的 `章节` 界面。首次启动时，模板通常会因为分辨率不同的问题无法匹配。以下是 **两种** 解决方案，可 **任选其一** :
+
+1. 将 Android 设备分辨率改为 900 * 1600 (MuMu 模拟器可在设备设置中更改)
+2. 参考 templates 中的模板，制作自己的模板并替换。
+
+**注意** : 若替换模板，请勿直接使用 Windows 截图。因为模拟器显示通常有缩放, Windows 截图获取的图像依然会分辨率不同。可以在启动时附加 `--save-capture` 参数，截图会保存在 `captures` 文件夹中。或者使用模拟器自带的截图功能。
+
+### 4. 启动
+
+先进入课程的 `章节` 页面
+
+通常使用以下命令:
 
 ```bash
 python main.py --headless
 ```
-
-## ADB 参数
 
 可选命令行参数：
 
@@ -59,6 +93,29 @@ python main.py --headless
 ```bash
 python main.py --headless --serial emulator-5554 --wait-minutes 20 --save-captures
 ```
+
+## 模板无法匹配的解决方案
+
+若新的课程的播放按钮背景与已有模板差异太大，可能会出现无法匹配的情况。
+
+此时，可以使用两种解决方案：
+
+### 1. 调整模板匹配的置信度阈值
+
+`config.py`
+
+```python
+ORANGE_THRESHOLD = 0.80  # 橙色按钮模板匹配的置信度阈值
+PLAY_THRESHOLD = 0.85  # 播放按钮模板匹配的置信度阈值
+RETRY_THRESHOLD = 0.99  # 重试按钮模板匹配的置信度阈值
+PDF_THRESHOLD = 0.85  # PDF标识模板匹配的置信度阈值
+```
+
+### 2. 手动添加新模板
+
+参考下面的 `多模板命名规则`
+
+**注意** : 请勿直接使用 Windows 截图。因为模拟器显示通常有缩放, Windows 截图获取的图像依然会分辨率不同。可以在启动时附加 `--save-capture` 参数，截图会保存在 `captures` 文件夹中。或者使用模拟器自带的截图功能。
 
 ## 多模板命名规则
 
