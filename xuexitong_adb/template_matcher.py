@@ -148,6 +148,7 @@ class TemplateMatcher:
                 for picked in unique
             ):
                 unique.append(match)
+        unique.sort(key=lambda m: m.center[1])
         return unique
 
     def find_all(
