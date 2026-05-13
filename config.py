@@ -4,9 +4,10 @@
 import os
 from pathlib import Path
 
-BASE_DIR = Path(__file__).resolve().parent.parent
+BASE_DIR = Path(__file__).resolve().parent
 TEMPLATES_DIR = BASE_DIR / "templates"
-LOG_FILE = BASE_DIR / "xuexitong_watcher.log"
+LOG_DIR = BASE_DIR / "logs"
+LOG_FILE_PREFIX = "autoxxt"
 CAPTURE_DIR = BASE_DIR / "captures"
 
 DEFAULT_VIDEO_WAIT_TIME_MIN = 15

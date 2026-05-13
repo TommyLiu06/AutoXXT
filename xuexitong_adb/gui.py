@@ -6,8 +6,8 @@ import time
 import tkinter as tk
 from tkinter import ttk
 
+from config import ADB_PATH, ADB_SERIAL, DEFAULT_VIDEO_WAIT_TIME_MIN, SAVE_CAPTURES_DEFAULT
 from xuexitong_adb.adb_client import ADBClient
-from xuexitong_adb.config import ADB_PATH, ADB_SERIAL, DEFAULT_VIDEO_WAIT_TIME_MIN, SAVE_CAPTURES_DEFAULT
 from xuexitong_adb.watcher import XuexitongAutoWatcher
 
 

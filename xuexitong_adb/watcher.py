@@ -8,17 +8,16 @@ from typing import Optional
 
 import numpy as np
 
-from xuexitong_adb.adb_client import ADBClient, ADBClientError, ScreenSize
-from xuexitong_adb.capture_recorder import CaptureFrame, CaptureRecorder
-from xuexitong_adb.config import (
+from config import (
     ADB_PATH,
     ADB_SERIAL,
     CAPTURE_DIR,
-    DELAY_RANDOM_RANGE_SEC,
     COURSE_DUPLICATE_THRESHOLD_PX,
     COURSE_POINT_DEDUPE_PX,
     DEFAULT_VIDEO_WAIT_TIME_MIN,
-    LOG_FILE,
+    DELAY_RANDOM_RANGE_SEC,
+    LOG_DIR,
+    LOG_FILE_PREFIX,
     ORANGE_TEMPLATE,
     ORANGE_THRESHOLD,
     PDF_TEMPLATE,
@@ -32,6 +31,8 @@ from xuexitong_adb.config import (
     UNIFIED_DELAY_SEC,
     VIDEO_PLAY_CHECK_INTERVAL_SEC,
 )
+from xuexitong_adb.adb_client import ADBClient, ADBClientError, ScreenSize
+from xuexitong_adb.capture_recorder import CaptureFrame, CaptureRecorder
 from xuexitong_adb.logging_utils import setup_logging
 from xuexitong_adb.template_matcher import TemplateMatch, TemplateMatcher
 
@@ -60,7 +61,8 @@ class XuexitongAutoWatcher:
             "failed": 0,
         }
 
-        setup_logging(LOG_FILE)
+        self.log_file = setup_logging(LOG_DIR, LOG_FILE_PREFIX)
+        logging.info("日志文件：%s", self.log_file)
 
     def _capture_screen(self, label: str = "screen") -> Optional[np.ndarray]:
         try:

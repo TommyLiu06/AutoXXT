@@ -10,6 +10,7 @@
 - 自动返回并继续下一个课程
 - 课程坐标去重 + 滚动后重扫
 - 支持按参数保存截图（默认关闭）；识别到模板时会在截图上画框与标签
+- 每次运行会在 `logs/` 下生成带时间戳的日志文件
 
 ## 环境要求
 
@@ -95,12 +96,23 @@ pdf_2.png
 - 原始截图：`captures/raw/`
 - 标注截图：`captures/annotated/`
 
+## 日志输出
+
+日志文件自动保存在项目根目录的 `logs/` 目录，文件名格式为：
+
+```text
+autoxxt_YYYYMMDD_HHMMSS.log
+```
+
 ## 目录结构
 
 ```text
 .
 ├── main.py
+├── config.py
+├── LICENSE
 ├── requirements.txt
+├── logs/
 ├── templates/
 │   ├── orange_button_1.png
 │   ├── orange_button_2.png
@@ -113,9 +125,12 @@ pdf_2.png
 └── xuexitong_adb/
     ├── adb_client.py
     ├── capture_recorder.py
-    ├── config.py
     ├── gui.py
     ├── logging_utils.py
     ├── template_matcher.py
     └── watcher.py
 ```
+
+## 许可证
+
+本项目使用 GPLv3 许可证，详见 `LICENSE`。
