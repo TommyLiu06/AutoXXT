@@ -8,6 +8,7 @@
 
 - Android (推荐使用模拟器)
 - 学习通 app
+- Windows / WSL / Linux / MacOS
 - Python 3.10+
 - adb
 
