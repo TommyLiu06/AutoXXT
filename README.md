@@ -6,7 +6,7 @@
 
 ### 0. 环境要求
 
-- Android (开启 USB 调试)
+- Android (推荐使用模拟器)
 - 学习通 app
 - Python 3.10+
 - adb
