@@ -11,6 +11,14 @@
 - Python 3.10+
 - adb
 
+克隆本项目:
+
+```bash
+git clone https://github.com/TommyLiu06/AutoXXT.git
+```
+
+或者下载 https://github.com/TommyLiu06/AutoXXT/archive/refs/heads/main.zip 并解压
+
 Windows 平台推荐环境:
 - MuMu 模拟器: https://mumu.163.com/download/
 - Python: https://www.python.org/downloads/
