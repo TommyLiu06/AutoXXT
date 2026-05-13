@@ -157,9 +157,6 @@ class XuexitongAutoWatcher:
     def _click_point(self, pos: Optional[tuple[int, int]], log_message: str) -> bool:
         if pos is None:
             return False
-        if not self._is_valid_point(pos):
-            logging.warning("点击坐标超出屏幕范围: %s", pos)
-            return False
         try:
             self.adb.tap(pos[0], pos[1])
             logging.info(log_message)
